@@ -103,6 +103,7 @@ export class ProductActionButtonsComponent implements OnInit, OnChanges {
         this.loadCodeSystems(this.releaseCenterService, this.releaseServerService).then(data => {
             this.codeSystems = data as CodeSystem[];
             this.releaseCenterService.cacheCodeSystems(this.codeSystems);
+            this.applyNamingConventionToManifestConfiguration();
         });
         this.applySharedOptionalManifestRefsets();
         this.refreshManifestFileStatus();
@@ -724,6 +725,29 @@ export class ProductActionButtonsComponent implements OnInit, OnChanges {
         }
     }
 
+    /**
+     * Whether the code system of the product being edited uses the current file and package naming convention,
+     * i.e. its legacyNamingConvention flag is false.
+     */
+    isCurrentNamingConvention(): boolean {
+        const shortName = this.editedProduct?.['releaseCenter']?.codeSystem ?? this.activeReleaseCenter?.codeSystem;
+        const codeSystem = shortName ? this.codeSystems?.find(item => item.shortName === shortName) : null;
+        return codeSystem?.legacyNamingConvention === false;
+    }
+
+    /**
+     * In the current naming convention, file names carry the package type (Edition, Extension or Derivative) and
+     * package names carry no namespace, so these two settings are fixed for the product.
+     */
+    private applyNamingConventionToManifestConfiguration(): void {
+        const manifestConfig = this.editedProduct?.['manifestConfig'];
+        if (!manifestConfig || !this.isCurrentNamingConvention()) {
+            return;
+        }
+        manifestConfig.includePackageTypeInFileNames = true;
+        manifestConfig.includeProductNamespaceInPackage = false;
+    }
+
     private ensureManifestConfiguration(): void {
         if (!this.editedProduct['manifestConfig']) {
             this.editedProduct['manifestConfig'] = {};
@@ -731,6 +755,10 @@ export class ProductActionButtonsComponent implements OnInit, OnChanges {
         if (typeof this.editedProduct['manifestConfig'].packageSimpleRefsetsIndividually !== 'boolean') {
             this.editedProduct['manifestConfig'].packageSimpleRefsetsIndividually = false;
         }
+        if (typeof this.editedProduct['manifestConfig'].includePackageTypeInFileNames !== 'boolean') {
+            this.editedProduct['manifestConfig'].includePackageTypeInFileNames = false;
+        }
+        this.applyNamingConventionToManifestConfiguration();
         const mc = this.editedProduct['manifestConfig'];
         if (mc.excludedRefsets != null && typeof mc.excludedRefsets !== 'string') {
             mc.excludedRefsets = String(mc.excludedRefsets);

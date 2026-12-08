@@ -111,7 +111,8 @@ export class ProductService {
             autoGenerateManifest: manifestConfig.autoGenerateManifest,
             derivativeProduct: manifestConfig.derivativeProduct,
             includeProductNamespaceInPackage: manifestConfig.includeProductNamespaceInPackage,
-            packageSimpleRefsetsIndividually: !!manifestConfig.packageSimpleRefsetsIndividually
+            packageSimpleRefsetsIndividually: !!manifestConfig.packageSimpleRefsetsIndividually,
+            includePackageTypeInFileNames: !!manifestConfig.includePackageTypeInFileNames
         };
        
         data['excludedRefsets'] = manifestConfig.excludedRefsets ? manifestConfig.excludedRefsets : '';
@@ -144,7 +145,8 @@ export class ProductService {
             autoGenerateManifest: manifestConfig.autoGenerateManifest,
             derivativeProduct: manifestConfig.derivativeProduct,
             includeProductNamespaceInPackage: manifestConfig.includeProductNamespaceInPackage,
-            packageSimpleRefsetsIndividually: !!manifestConfig.packageSimpleRefsetsIndividually
+            packageSimpleRefsetsIndividually: !!manifestConfig.packageSimpleRefsetsIndividually,
+            includePackageTypeInFileNames: !!manifestConfig.includePackageTypeInFileNames
         };
        
         data['excludedRefsets'] = manifestConfig.excludedRefsets ? manifestConfig.excludedRefsets : '';

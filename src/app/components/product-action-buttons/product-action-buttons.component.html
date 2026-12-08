@@ -375,7 +375,7 @@
                     <mat-datepicker #packageEffectiveTimeAsPicker (closed)="packageEffectiveTimeInput.blur()"></mat-datepicker>
                 </div>
             </div>
-            <div class="col-6">
+            <div class="col-6" *ngIf="!isCurrentNamingConvention()">
                 <div class="input-group mb-3">
                     <span class="input-group-text" matTooltip="When enabled, the product namespace is included in the release package naming or manifest where applicable">Include Namespace In Package</span>
                     <div class="input-group-text bg-white">
@@ -388,6 +388,15 @@
                     <span class="input-group-text" matTooltip="When enabled, simple refsets are packaged individually in the generated manifest output">Package Simple Refsets Individually</span>
                     <div class="input-group-text bg-white">
                         <input type="checkbox" [(ngModel)]="editedProduct['manifestConfig'].packageSimpleRefsetsIndividually">
+                    </div>
+                </div>
+            </div>
+            <div class="col-6" *ngIf="isCurrentNamingConvention()">
+                <div class="input-group mb-3">
+                    <span class="input-group-text" matTooltip="When enabled and the code system does not use the legacy naming convention, the code system's package type (Edition, Extension or Derivative) is added after the content type in RF2 file names, e.g. sct2_ConceptEdition_Snapshot_INT_20270701.txt">Include Package Type In File Names</span>
+                    <div class="input-group-text bg-white">
+                        <input type="checkbox" [(ngModel)]="editedProduct['manifestConfig'].includePackageTypeInFileNames"
+                               [matTooltip]="isCurrentNamingConvention() ? 'On for code systems that use the current naming convention: file names carry the package type' : ''">
                     </div>
                 </div>
             </div>
