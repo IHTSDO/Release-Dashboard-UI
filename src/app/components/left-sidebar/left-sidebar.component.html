@@ -12,7 +12,7 @@
                 <button *ngIf="canAddReleaseCenter()" (click)="addName.value = ''; addShortName.value = ''; addCodeSystem.value = ''; message = ''; openModal('add-modal')" class="btn w-100 add"><i class="fas fa-plus pe-2"></i>ADD</button>
             </div>
             <div class="col me-2 mb-2">
-                <button *ngIf="canAddReleaseCenter()" [disabled]="!activeReleaseCenter" title="Edit Release Center" (click)="message = ''; openModal('edit-modal')" class="btn w-100 edit"><i class="fas fa-pen pe-2"></i>EDIT</button>
+                <button *ngIf="canAddReleaseCenter()" [disabled]="!activeReleaseCenter" title="Edit Release Center" (click)="message = ''; editCodeSystemShortName = activeReleaseCenter?.codeSystem; openModal('edit-modal')" class="btn w-100 edit"><i class="fas fa-pen pe-2"></i>EDIT</button>
             </div>
             <div class="col me-2 mb-2">
                 <button *ngIf="canAddReleaseCenter()" [disabled]="!activeReleaseCenter" title="Remove Release Center" (click)="openModal('remove-release-center-confirmation-modal')" class="btn w-100 delete"><i class="fas fa-times pe-2"></i>DELETE</button>
@@ -100,12 +100,24 @@
         <div class="col-12">
             <div class="input-group mb-3">
                 <span class="input-group-text">Code System</span>
-                <select #editCodeSystem class="form-control" [value]="activeReleaseCenter?.codeSystem" [disabled]="!canAddReleaseCenter()">
+                <select #editCodeSystem class="form-control" [value]="activeReleaseCenter?.codeSystem" [disabled]="!canAddReleaseCenter()" (change)="editCodeSystemShortName = editCodeSystem.value">
                     <option value=""></option>
                     <option *ngFor="let codeSystem of codeSystems" [value]="codeSystem.shortName" [selected]="codeSystem.shortName == activeReleaseCenter?.codeSystem">
                         {{codeSystem.name}}
                     </option>
                 </select>
+            </div>
+        </div>
+
+        <div class="col-12" *ngIf="findCodeSystem(editCodeSystemShortName) as editCodeSystemDetails">
+            <div class="input-group mb-3">
+                <span class="input-group-text" matTooltip="The file and package naming convention used by releases of this code system">Naming Convention</span>
+                <input type="text" disabled class="form-control" [value]="getNamingConventionLabel(editCodeSystemDetails)">
+                <button *ngIf="canChangeNamingConvention(editCodeSystemDetails.shortName)" type="button" class="btn switch-button"
+                        [disabled]="savingCenter || savingNamingConvention"
+                        (click)="openModal('naming-convention-confirmation-modal')">
+                    <i class="fas fa-right-left pe-2"></i>Switch to {{ isLegacyNamingConvention(editCodeSystemDetails) ? 'current' : 'legacy' }}
+                </button>
             </div>
         </div>
 
@@ -119,6 +131,19 @@
     <div footer>
         <button type="button" class="btn" [disabled]="savingCenter" (click)="closeModal('edit-modal')">CANCEL</button>
         <button type="button" class="btn accept ms-3" [disabled]="savingCenter" (click)="saveReleaseCenter(editName.value, editShortName.value, editCodeSystem.value, editSnomedCtProduct.value)">SAVE</button>
+    </div>
+</app-modal>
+
+<app-modal id="naming-convention-confirmation-modal" class="modal add-modal">
+    <h3 header class="mb-0">Confirmation</h3>
+    <div body class="text-center p-3" *ngIf="findCodeSystem(editCodeSystemShortName) as namingCodeSystem">
+        <p>Do you want to switch code system '{{namingCodeSystem.name}}' from the {{getNamingConventionLabel(namingCodeSystem) | lowercase}}
+            to the {{(isLegacyNamingConvention(namingCodeSystem) ? 'current' : 'legacy')}} file and package naming convention?</p>
+        <p>This applies to every product of every release center using this code system, from their next build.</p>
+    </div>
+    <div footer>
+        <button type="button" class="btn" [disabled]="savingNamingConvention" (click)="closeModal('naming-convention-confirmation-modal')">CANCEL</button>
+        <button type="button" class="btn accept ms-3" [disabled]="savingNamingConvention" (click)="switchNamingConvention(editCodeSystemShortName)">ACCEPT</button>
     </div>
 </app-modal>
 

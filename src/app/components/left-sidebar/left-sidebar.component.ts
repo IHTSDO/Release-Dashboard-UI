@@ -28,8 +28,12 @@ export class LeftSidebarComponent implements OnInit {
     roles: Object;
     activeReleaseCenter: ReleaseCenter;
 
+    // the code system selected in the edit modal
+    editCodeSystemShortName: string;
+
     // animations
     savingCenter = false;
+    savingNamingConvention = false;
 
     message: string;
 
@@ -222,6 +226,52 @@ export class LeftSidebarComponent implements OnInit {
 
     closeModal(name) {
         this.modalService.close(name);
+    }
+
+    findCodeSystem(shortName: string): CodeSystem {
+        return shortName ? this.codeSystems?.find(codeSystem => codeSystem.shortName === shortName) : null;
+    }
+
+    // Code systems use the legacy naming convention until it is explicitly set to false
+    isLegacyNamingConvention(codeSystem: CodeSystem): boolean {
+        return codeSystem?.legacyNamingConvention !== false;
+    }
+
+    getNamingConventionLabel(codeSystem: CodeSystem): string {
+        return this.isLegacyNamingConvention(codeSystem) ? 'LEGACY' : 'CURRENT';
+    }
+
+    // Only release admins, globally or of the code system, can switch its naming convention
+    canChangeNamingConvention(codeSystemShortName: string): boolean {
+        const hasAdminRole = (scope: string) => !!this.roles && this.roles.hasOwnProperty(scope)
+            && (<Array<String>> this.roles[scope]).indexOf('RELEASE_ADMIN') !== -1;
+        return !!codeSystemShortName && (hasAdminRole('GLOBAL') || hasAdminRole(codeSystemShortName));
+    }
+
+    switchNamingConvention(codeSystemShortName: string) {
+        const codeSystem = this.findCodeSystem(codeSystemShortName);
+        if (!codeSystem || !this.canChangeNamingConvention(codeSystemShortName)) {
+            return;
+        }
+        const legacyNamingConvention = !this.isLegacyNamingConvention(codeSystem);
+        this.savingNamingConvention = true;
+        this.releaseServer.updateCodeSystemNamingConvention(codeSystemShortName, legacyNamingConvention).subscribe(
+            response => {
+                this.savingNamingConvention = false;
+                const updated = Object.assign(new CodeSystem(), codeSystem, {legacyNamingConvention: response?.legacyNamingConvention ?? legacyNamingConvention});
+                Object.assign(codeSystem, updated);
+                this.releaseCenterService.updateCachedCodeSystem(updated);
+                this.closeModal('naming-convention-confirmation-modal');
+                this.message = 'Code system ' + codeSystem.name + ' now uses the ' + this.getNamingConventionLabel(codeSystem).toLowerCase() + ' naming convention.';
+                this.openSuccessModel();
+            },
+            errorResponse => {
+                this.savingNamingConvention = false;
+                this.closeModal('naming-convention-confirmation-modal');
+                this.message = errorResponse.error?.errorMessage || 'The naming convention of code system ' + codeSystem.name + ' could not be changed.';
+                this.openErrorModel();
+            }
+        );
     }
 
     canAddReleaseCenter() {

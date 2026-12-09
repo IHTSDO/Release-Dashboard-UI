@@ -27,6 +27,12 @@ export class ReleaseServerService {
         return this.http.get<ReleaseCenter[]>('/release/codesystems');
     }
 
+    // Switches the code system between the legacy (true) and the current (false) file and package naming convention
+    updateCodeSystemNamingConvention(shortName: string, legacyNamingConvention: boolean): Observable<CodeSystem> {
+        return this.http.put<CodeSystem>('/release/codesystems/' + encodeURIComponent(shortName)
+            + '/naming-convention?legacyNamingConvention=' + legacyNamingConvention, null);
+    }
+
     getCenters(): Observable<ReleaseCenter[]> {
         return this.http.get<ReleaseCenter[]>('/release/centers');
     }

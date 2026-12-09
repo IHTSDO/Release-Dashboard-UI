@@ -731,7 +731,8 @@ export class ProductActionButtonsComponent implements OnInit, OnChanges {
      */
     isCurrentNamingConvention(): boolean {
         const shortName = this.editedProduct?.['releaseCenter']?.codeSystem ?? this.activeReleaseCenter?.codeSystem;
-        const codeSystem = shortName ? this.codeSystems?.find(item => item.shortName === shortName) : null;
+        const codeSystems = this.releaseCenterService.getCachedCodeSystems() ?? this.codeSystems;
+        const codeSystem = shortName ? codeSystems?.find(item => item.shortName === shortName) : null;
         return codeSystem?.legacyNamingConvention === false;
     }
 

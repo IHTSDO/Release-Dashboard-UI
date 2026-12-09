@@ -99,4 +99,22 @@ app-modal {
             color:$mandy;
         }
     }
+
+    &.edit-modal .input-group > .form-control:has(+ .switch-button) {
+        border-top-right-radius: var(--bs-border-radius);
+        border-bottom-right-radius: var(--bs-border-radius);
+    }
+
+    &.edit-modal .switch-button {
+        color: $white;
+        background-color: $cerulean;
+        white-space: nowrap;
+        // keep the button apart from the label, with its own rounded corners
+        margin-left: .75rem !important;
+        border-radius: var(--bs-border-radius) !important;
+
+        &:hover:not(:disabled) {
+            background-color: color.adjust($cerulean, $lightness: -8%);
+        }
+    }
 }

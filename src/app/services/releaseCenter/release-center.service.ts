@@ -63,4 +63,12 @@ export class ReleaseCenterService {
     cacheCodeSystems(codeSystems) {
         this.codeSystems = codeSystems;
     }
+
+    // Updates the cached copy of a code system in place, so components holding the cached list see the change
+    updateCachedCodeSystem(codeSystem: CodeSystem) {
+        const cached = this.codeSystems?.find(item => item.shortName === codeSystem.shortName);
+        if (cached) {
+            Object.assign(cached, codeSystem);
+        }
+    }
 }
